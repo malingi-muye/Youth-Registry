@@ -1,0 +1,6 @@
+{
+  "name": "Youth Ministry Registry & Database Tracker",
+  "description": "Church Teens & Youth registration portal with conditional branching, live age tracking, 30-column directory, CSV import/export, and Google Sheets webhook sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

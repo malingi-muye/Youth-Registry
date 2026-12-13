@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Church Teens &amp; Youth Registration</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-14">
+  <!-- Top Header & Navigation -->
+  <header class="bg-indigo-950 text-white border-b border-indigo-900/60 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex items-start sm:items-center justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-medium text-indigo-200 bg-indigo-900/70 px-2.5 py-1 rounded-full mb-1.5">
+            <span>Interactive Form Preview</span>
+            <span aria-hidden="true">•</span>
+            <span>6 Sections &amp; Branching</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-bold tracking-tight text-white">
+            Church Teens &amp; Youth Registration
+          </h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="open-settings-btn"
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-white bg-indigo-800 hover:bg-indigo-700 border border-indigo-600/80 px-3 py-2 rounded-xl transition cursor-pointer"
+            title="Configure Google Sheet Webhook Connection"
+          >
+            <span id="connection-dot" class="h-2 w-2 rounded-full bg-amber-400"></span>
+            <span>Sheet Sync</span>
+          </button>
+          <button
+            type="button"
+            id="quick-reset-top"
+            class="text-xs sm:text-sm font-medium text-indigo-200 hover:text-white bg-indigo-900/80 hover:bg-indigo-800 px-3 py-2 rounded-xl transition cursor-pointer"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Sheet Connection Status Pill -->
+      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs bg-indigo-900/50 border border-indigo-800/70 rounded-xl px-3 py-2">
+        <div class="flex items-center gap-2">
+          <span id="status-indicator-badge" class="inline-flex items-center gap-1.5 font-semibold text-amber-300">
+            <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+            Preview Mode (Not Connected to Sheet)
+          </span>
+        </div>
+        <button
+          type="button"
+          id="banner-connect-link"
+          class="text-amber-300 hover:text-amber-200 underline font-semibold cursor-pointer"
+        >
+          Configure Google Sheet Link
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4">
+        <div class="flex items-center justify-between text-xs text-indigo-200 mb-1.5">
+          <span id="progress-label" class="font-medium">Section 1 of 6</span>
+          <span id="progress-percent" class="font-semibold text-amber-300">17%</span>
+        </div>
+        <div class="w-full h-2.5 bg-indigo-900 rounded-full overflow-hidden">
+          <div
+            id="progress-bar"
+            class="h-full bg-amber-400 rounded-full transition-all duration-300"
+            style="width: 17%;"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Branching Path Indicator -->
+      <div class="mt-3 bg-indigo-900/60 border border-indigo-800/80 rounded-xl p-2.5 sm:px-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-amber-300 uppercase tracking-wider text-[11px]">
+            Branching Path
+          </span>
+          <span id="branch-summary" class="text-indigo-100">
+            Select Current Life Stage to preview routing
+          </span>
+        </div>
+        <div id="section-pills" class="mt-2 flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Form Container -->
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-6">
+    <!-- Validation / Status Message Box (replaces alert()) -->
+    <div
+      id="status-banner"
+      role="alert"
+      class="hidden mb-5 rounded-2xl border p-4 text-sm font-medium transition-all"
+    ></div>
+
+    <form id="youth-form" novalidate class="space-y-6">
+      <!-- ========================================================= -->
+      <!-- SECTION 1: Personal & Contact Details                     -->
+      <!-- ========================================================= -->
+      <section data-section="1" class="form-section bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-7 space-y-5">
+        <div class="border-b border-slate-100 pb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Section 1</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-0.5">Personal &amp; Contact Details</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Core details to help youth leaders connect, organize fellowships, and route your form appropriately.
+          </p>
+        </div>
+
+        <!-- Full Name -->
+        <div>
+          <label for="fullName" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Full Name <span class="text-rose-600">*</span>
+          </label>
+          <input
+            type="text"
+            id="fullName"
+            name="fullName"
+            required
+            placeholder="e.g., Faith Wanjiku Mwangi"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+          />
+        </div>
+
+        <!-- Date of Birth + Live Age Badge -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+            <label for="dob" class="block text-sm font-semibold text-slate-800">
+              Date of Birth <span class="text-rose-600">*</span>
+            </label>
+            <div id="age-badge-container" class="hidden flex items-center gap-2"></div>
+          </div>
+          <input
+            type="date"
+            id="dob"
+            name="dob"
+            required
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+          />
+          <p id="minor-note" class="hidden mt-1.5 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            Under 18 detected: Parent/Guardian contact details in Section 5 will be especially important for youth events &amp; consent.
+          </p>
+        </div>
+
+        <!-- Gender -->
+        <div>
+          <span class="block text-sm font-semibold text-slate-800 mb-2">
+            Gender <span class="text-rose-600">*</span>
+          </span>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 p-3 cursor-pointer transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+              <input type="radio" name="gender" value="Male" class="h-4 w-4 text-indigo-600 focus:ring-indigo-600" />
+              <span class="text-sm font-medium text-slate-800">Male</span>
+            </label>
+            <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 p-3 cursor-pointer transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+              <input type="radio" name="gender" value="Female" class="h-4 w-4 text-indigo-600 focus:ring-indigo-600" />
+              <span class="text-sm font-medium text-slate-800">Female</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Place of Birth / Home County -->
+        <div>
+          <label for="placeOfBirth" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Place of Birth / Home County
+          </label>
+          <input
+            type="text"
+            id="placeOfBirth"
+            name="placeOfBirth"
+            placeholder="e.g., Kilifi County / Nyeri"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+          />
+          <p class="text-xs text-slate-500 mt-1">Where you originally hail from</p>
+        </div>
+
+        <!-- Current Residential Area / Estate / Village -->
+        <div>
+          <label for="residentialArea" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Current Residential Area / Estate / Village <span class="text-rose-600">*</span>
+          </label>
+          <input
+            type="text"
+            id="residentialArea"
+            name="residentialArea"
+            required
+            placeholder="e.g., Kizingo, Mtwapa, Kasarani"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+          />
+          <p class="text-xs text-slate-500 mt-1">Helps us organize home fellowships, visitation, and transport</p>
+        </div>
+
+        <!-- Phone Number (WhatsApp) & Email -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="whatsappPhone" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Phone Number (WhatsApp) <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="tel"
+              id="whatsappPhone"
+              name="whatsappPhone"
+              required
+              placeholder="e.g., 0712 345 678"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+            />
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Email Address
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="e.g., faith.mwangi@example.com"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+            />
+          </div>
+        </div>
+
+        <!-- Current Life Stage (Conditional Router) -->
+        <div>
+          <label for="lifeStage" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Current Life Stage <span class="text-rose-600">*</span>
+          </label>
+          <select
+            id="lifeStage"
+            name="lifeStage"
+            required
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+          >
+            <option value="">-- Select your current life stage --</option>
+            <option value="High School / Secondary">High School / Secondary</option>
+            <option value="College / University / TVET">College / University / TVET</option>
+            <option value="Employed">Employed</option>
+            <option value="Self-Employed / Business">Self-Employed / Business</option>
+            <option value="Job Seeking / In Transition">Job Seeking / In Transition</option>
+            <option value="Other">Other</option>
+          </select>
+          <p id="life-stage-routing-hint" class="text-xs text-indigo-700 font-medium mt-1.5">
+            Choosing High School or College/University routes to Section 2 (Education); Employed or Self-Employed routes to Section 3 (Work); Job Seeking / Other jumps straight to Section 4.
+          </p>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECTION 2: Education & Schooling                          -->
+      <!-- ========================================================= -->
+      <section data-section="2" class="form-section hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-7 space-y-5">
+        <div class="border-b border-slate-100 pb-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Section 2</span>
+            <span class="text-[11px] font-medium bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">
+              Skips Section 3 → Goes to Section 4
+            </span>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 mt-0.5">Education &amp; Schooling</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Tell us about your current school, class level, or course of study.
+          </p>
+        </div>
+
+        <div>
+          <label for="schoolName" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Name of School / College / University
+          </label>
+          <input
+            type="text"
+            id="schoolName"
+            name="schoolName"
+            placeholder="e.g., Pwani University / Alliance Girls / Kilifi TVC"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="formOrYear" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Current Form / Grade / Year of Study
+            </label>
+            <input
+              type="text"
+              id="formOrYear"
+              name="formOrYear"
+              placeholder="e.g., Grade 10, Form 3, Year 2"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label for="courseName" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Course / Program of Study
+            </label>
+            <input
+              type="text"
+              id="courseName"
+              name="courseName"
+              placeholder="e.g., BSc. Computer Science, Diploma in Nursing"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <span class="block text-sm font-semibold text-slate-800 mb-2">
+            Are you a boarding student?
+          </span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 p-3 cursor-pointer transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+              <input type="radio" name="boardingStatus" value="Yes" class="h-4 w-4 text-indigo-600" />
+              <span class="text-sm font-medium text-slate-800">Yes</span>
+            </label>
+            <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 p-3 cursor-pointer transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+              <input type="radio" name="boardingStatus" value="No" class="h-4 w-4 text-indigo-600" />
+              <span class="text-sm font-medium text-slate-800">No</span>
+            </label>
+            <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 p-3 cursor-pointer transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+              <input type="radio" name="boardingStatus" value="Not applicable" class="h-4 w-4 text-indigo-600" />
+              <span class="text-sm font-medium text-slate-800">Not applicable</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECTION 3: Work & Availability                          -->
+      <!-- ========================================================= -->
+      <section data-section="3" class="form-section hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-7 space-y-5">
+        <div class="border-b border-slate-100 pb-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Section 3</span>
+            <span class="text-[11px] font-medium bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full">
+              Continues to Section 4
+            </span>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 mt-0.5">Work &amp; Availability</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Helps us schedule fellowships, mentorship, and outreach around your work or business hours.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="employmentStatus" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Employment Status
+            </label>
+            <select
+              id="employmentStatus"
+              name="employmentStatus"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+            >
+              <option value="">-- Select status --</option>
+              <option value="Employed Full-Time">Employed Full-Time</option>
+              <option value="Employed Part-Time">Employed Part-Time</option>
+              <option value="Self-Employed / Hustle / Business">Self-Employed / Hustle / Business</option>
+              <option value="Not Applicable">Not Applicable</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="workplace" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Workplace / Business / Industry
+            </label>
+            <input
+              type="text"
+              id="workplace"
+              name="workplace"
+              placeholder="e.g., Coastal Tech Hub, Boutique, Hospitality"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+            />
+          </div>
+        </div>
+
+        <!-- Typical Working Days -->
+        <div>
+          <span class="block text-sm font-semibold text-slate-800 mb-2">
+            Typical Working Days
+          </span>
+          <div id="working-days-group" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Typical Working Hours -->
+        <div>
+          <label for="workingHours" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Typical Working Hours
+          </label>
+          <input
+            type="text"
+            id="workingHours"
+            name="workingHours"
+            placeholder="e.g., 8:00 AM – 5:00 PM, Shift work, Flexible"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+          />
+        </div>
+
+        <!-- Best Days & Times for Youth Fellowships / Activities -->
+        <div>
+          <span class="block text-sm font-semibold text-slate-800 mb-2">
+            Best Days &amp; Times for Youth Fellowships / Activities
+          </span>
+          <div id="fellowship-times-group" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECTION 4: Church Involvement & Ministry                  -->
+      <!-- ========================================================= -->
+      <section data-section="4" class="form-section hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-7 space-y-5">
+        <div class="border-b border-slate-100 pb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Section 4</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-0.5">Church Involvement &amp; Ministry</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Share where you are in your faith journey, current service areas, and God-given gifts.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="attendanceLength" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              How long have you attended this church?
+            </label>
+            <select
+              id="attendanceLength"
+              name="attendanceLength"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+            >
+              <option value="">-- Select duration --</option>
+              <option value="First-time visitor">First-time visitor</option>
+              <option value="Less than 6 months">Less than 6 months</option>
+              <option value="6 months – 2 years">6 months – 2 years</option>
+              <option value="Over 2 years">Over 2 years</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="baptizedStatus" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Have you been baptized?
+            </label>
+            <select
+              id="baptizedStatus"
+              name="baptizedStatus"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+            >
+              <option value="">-- Select option --</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="Interested in learning more">Interested in learning more</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Current Ministry / Department -->
+        <div>
+          <span class="block text-sm font-semibold text-slate-800 mb-2">
+            Current Ministry / Department
+          </span>
+          <div id="ministries-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Talents, Skills & Interests -->
+        <div>
+          <span class="block text-sm font-semibold text-slate-800 mb-2">
+            Talents, Skills &amp; Interests
+          </span>
+          <div id="talents-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECTION 5: Emergency & Parent/Guardian Info               -->
+      <!-- ========================================================= -->
+      <section data-section="5" class="form-section hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-7 space-y-5">
+        <div class="border-b border-slate-100 pb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Section 5</span>
+            <span id="guardian-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+              Required for teens under 18; optional emergency contact for young adults 18+
+            </span>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 mt-1">Emergency &amp; Parent/Guardian Info</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Used for safety, parental communication, and health preparedness during youth camps or trips.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="guardianName" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Parent / Guardian Full Name <span id="guardian-req-star" class="hidden text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="guardianName"
+              name="guardianName"
+              placeholder="e.g., Grace Njeri Mwangi"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label for="guardianRelationship" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Relationship to You <span id="relationship-req-star" class="hidden text-rose-600">*</span>
+            </label>
+            <select
+              id="guardianRelationship"
+              name="guardianRelationship"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+            >
+              <option value="">-- Select relationship --</option>
+              <option value="Mother">Mother</option>
+              <option value="Father">Father</option>
+              <option value="Guardian">Guardian</option>
+              <option value="Sibling">Sibling</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="guardianPhone" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Parent / Guardian Phone Number <span id="guardian-phone-req-star" class="hidden text-rose-600">*</span>
+          </label>
+          <input
+            type="tel"
+            id="guardianPhone"
+            name="guardianPhone"
+            placeholder="e.g., 0722 987 654"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+          />
+        </div>
+
+        <div>
+          <label for="medicalNotes" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Medical Conditions / Allergies to Note
+          </label>
+          <textarea
+            id="medicalNotes"
+            name="medicalNotes"
+            rows="3"
+            placeholder="Optional — e.g., asthma inhaler carried, peanut allergy, or none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECTION 6: Spiritual Growth & Feedback                    -->
+      <!-- ========================================================= -->
+      <section data-section="6" class="form-section hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-7 space-y-5">
+        <div class="border-b border-slate-100 pb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Section 6</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-0.5">Spiritual Growth &amp; Feedback</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Shape upcoming youth sessions and let us know how we can pray for or reach you.
+          </p>
+        </div>
+
+        <!-- Topics -->
+        <div>
+          <span class="block text-sm font-semibold text-slate-800 mb-2">
+            Topics you'd love us to discuss in youth sessions
+          </span>
+          <div id="topics-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Prayer or Mentorship -->
+        <div>
+          <label for="prayerMentorship" class="block text-sm font-semibold text-slate-800 mb-1.5">
+            Areas where you need prayer or mentorship
+          </label>
+          <textarea
+            id="prayerMentorship"
+            name="prayerMentorship"
+            rows="3"
+            placeholder="Optional — shared confidentially with youth leadership"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+          ></textarea>
+        </div>
+
+        <!-- Best way to reach you -->
+        <div>
+          <span class="block text-sm font-semibold text-slate-800 mb-2">
+            Best way to reach you
+          </span>
+          <div id="contact-method-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Navigation Footer -->
+      <div id="nav-controls" class="flex items-center justify-between gap-3 pt-1">
+        <button
+          type="button"
+          id="prev-btn"
+          class="px-5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+        >
+          ← Back
+        </button>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="next-btn"
+            class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+          >
+            Next Section →
+          </button>
+
+          <button
+            type="submit"
+            id="submit-btn"
+            class="hidden px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+          >
+            Submit Registration
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- ========================================================= -->
+    <!-- SUBMISSION PREVIEW & SHEET ROW OUTPUT                      -->
+    <!-- ========================================================= -->
+    <section id="submission-preview" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-200 p-5 sm:p-7 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span id="submission-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+            Registration Preview Ready
+          </span>
+          <h2 id="submission-heading" class="text-xl sm:text-2xl font-bold text-slate-900 mt-2">
+            Submitted Details Summary
+          </h2>
+          <p id="submission-subtext" class="text-sm text-slate-500 mt-0.5">
+            Review your responses below or copy the tab-separated row to paste straight into <strong class="text-slate-700">Youth Database</strong>.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="reset-another-btn"
+          class="shrink-0 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer"
+        >
+          Reset / Register Another
+        </button>
+      </div>
+
+      <!-- Tab-Separated Sheet Row Box -->
+      <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-amber-300">
+              Fallback: Copy Row for Google Sheets (30 Columns)
+            </h3>
+            <p class="text-xs text-slate-400">
+              Column D (<code class="text-amber-200">Current Age</code>) is marked <code class="text-amber-200">[FORMULA_COL_D]</code> so you keep your <code class="text-amber-200">DATEDIF</code> formula in Google Sheets.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="copy-tsv-btn"
+            class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs sm:text-sm transition cursor-pointer"
+          >
+            Copy Row for Google Sheets
+          </button>
+        </div>
+        <pre
+          id="tsv-output"
+          class="text-xs bg-slate-950/90 border border-slate-800 rounded-xl p-3 overflow-x-auto text-emerald-300 whitespace-pre"
+        ></pre>
+        <p id="copy-feedback" class="hidden text-xs font-medium text-emerald-400"></p>
+      </div>
+
+      <!-- Structured Summary Grid -->
+      <div id="summary-cards" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- SHEET CONNECTION SETTINGS MODAL                           -->
+  <!-- ========================================================= -->
+  <div
+    id="settings-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settings-modal-title"
+  >
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+            Google Sheets Direct Sync
+          </span>
+          <h2 id="settings-modal-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">
+            Sheet Connection Settings
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">
+            Connect this form directly to <strong class="text-slate-700">Church Teens &amp; Youth Database Tracker</strong> via an Apps Script Web App URL.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="close-settings-btn"
+          class="text-slate-400 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl px-3 py-1.5 text-sm font-semibold transition cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+
+      <!-- Webhook URL Input -->
+      <div class="space-y-2">
+        <label for="webhook-url-input" class="block text-sm font-semibold text-slate-800">
+          Google Apps Script Web App URL
+        </label>
+        <input
+          type="url"
+          id="webhook-url-input"
+          placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition"
+        />
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button
+            type="button"
+            id="save-webhook-btn"
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Save Connection
+          </button>
+          <button
+            type="button"
+            id="clear-webhook-btn"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Disconnect
+          </button>
+          <button
+            type="button"
+            id="copy-share-link-btn"
+            class="hidden px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Copy Auto-Connected Youth Link
+          </button>
+        </div>
+        <p id="settings-feedback" class="hidden text-xs font-medium pt-1"></p>
+      </div>
+
+      <!-- Auto-Preconfigured Share Link Box -->
+      <div id="share-link-box" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-1.5">
+        <p class="text-xs font-semibold text-emerald-900">
+          Shareable Pre-Connected Link (<code class="text-emerald-800">?webhook=...</code>)
+        </p>
+        <p class="text-xs text-emerald-700">
+          When youth open this link on their phones, their form automatically connects to your spreadsheet without any setup:
+        </p>
+        <input
+          type="text"
+          id="shareable-url-display"
+          readonly
+          class="w-full rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 font-mono"
+        />
+      </div>
+
+      <!-- Built-In Apps Script Receiver Snippet -->
+      <div class="bg-slate-900 text-slate-100 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-amber-300">
+              Apps Script Webhook Receiver (<code class="text-amber-200">doPost</code>)
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">
+              1. Open your Google Sheet → <strong>Extensions → Apps Script</strong><br />
+              2. Paste this code, then click <strong>Deploy → New deployment → Web app</strong><br />
+              3. Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong> → Copy the Web App URL above.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="copy-apps-script-btn"
+            class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs transition cursor-pointer shrink-0"
+          >
+            Copy Apps Script Code
+          </button>
+        </div>
+        <pre
+          id="apps-script-snippet"
+          class="text-[11px] leading-relaxed bg-slate-950/90 border border-slate-800 rounded-xl p-3 overflow-x-auto text-sky-300 max-h-56"
+        ></pre>
+        <p id="script-copy-feedback" class="hidden text-xs font-medium text-emerald-400"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Configuration & Option Lists
+    // =========================================================================
+    const STORAGE_KEY_WEBHOOK = 'church_youth_sheet_webhook_url';
+
+    const APPS_SCRIPT_CODE = `function doPost(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('Youth Database') || ss.getSheets()[0];
+    var data = JSON.parse(e.postData.contents);
+
+    // Find next empty row based on Column B (Full Name) so pre-filled Age formulas don't cause gaps
+    var colB = sheet.getRange('B:B').getValues();
+    var nextRow = 2;
+    for (var i = colB.length - 1; i >= 1; i--) {
+      if (colB[i][0] !== '') {
+        nextRow = i + 2;
+        break;
+      }
+    }
+
+    // 30 columns matching 'Youth Database' (Column D keeps the dynamic DATEDIF formula)
+    var row = [
+      data.timestamp || new Date().toISOString(),
+      data.fullName || '',
+      data.dob || '',
+      '', // Col D formula inserted right below
+      data.gender || '',
+      data.placeOfBirth || '',
+      data.residentialArea || '',
+      data.whatsappPhone ? "'" + data.whatsappPhone : '',
+      data.email || '',
+      data.lifeStage || '',
+      data.schoolName || '',
+      data.formOrYear || '',
+      data.courseName || '',
+      data.boardingStatus || '',
+      data.employmentStatus || '',
+      data.workplace || '',
+      data.workingDays || '',
+      data.workingHours || '',
+      data.fellowshipTimes || '',
+      data.attendanceLength || '',
+      data.baptizedStatus || '',
+      data.ministries || '',
+      data.talents || '',
+      data.guardianName || '',
+      data.guardianRelationship || '',
+      data.guardianPhone ? "'" + data.guardianPhone : '',
+      data.medicalNotes || '',
+      data.topics || '',
+      data.prayerMentorship || '',
+      data.contactMethod || ''
+    ];
+
+    sheet.getRange(nextRow, 1, 1, row.length).setValues([row]);
+    sheet.getRange(nextRow, 4).setFormula('=IF(ISBLANK(C' + nextRow + '),"",DATEDIF(C' + nextRow + ',TODAY(),"Y"))');
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'success', row: nextRow }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+    const OPTIONS = {
+      workingDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      fellowshipTimes: ['Saturday Afternoon', 'Sunday After Service', 'Weekday Evenings'],
+      ministries: [
+        'Choir / Praise & Worship',
+        'Media / Sound / Projection',
+        'Ushering / Hospitality',
+        'Sunday School / Teens Teacher',
+        'Dance / Drama / Creative Arts',
+        'None yet'
+      ],
+      talents: [
+        'Singing / Instruments',
+        'Graphic Design / Photography / Video',
+        'Public Speaking / MC',
+        'Sports / Athletics',
+        'Event Planning',
+        'Tech / Coding',
+        'Writing / Poetry'
+      ],
+      topics: [
+        'Faith & Apologetics',
+        'Career & Financial Wisdom',
+        'Relationships & Purity',
+        'Mental Health & Peer Pressure',
+        'Leadership & Purpose'
+      ],
+      contactMethods: ['WhatsApp', 'SMS', 'Phone Call', 'Instagram / Social Media']
+    };
+
+    const ALL_SECTIONS = [1, 2, 3, 4, 5, 6];
+    const SECTION_TITLES = {
+      1: '1. Personal',
+      2: '2. Education',
+      3: '3. Work',
+      4: '4. Church',
+      5: '5. Guardian',
+      6: '6. Growth'
+    };
+
+    // State
+    let currentSection = 1;
+    let isSubmitted = false;
+
+    // DOM References
+    const formEl = document.getElementById('youth-form');
+    const previewEl = document.getElementById('submission-preview');
+    const navControlsEl = document.getElementById('nav-controls');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const statusBanner = document.getElementById('status-banner');
+    const lifeStageSelect = document.getElementById('lifeStage');
+    const dobInput = document.getElementById('dob');
+    const settingsModal = document.getElementById('settings-modal');
+    const webhookUrlInput = document.getElementById('webhook-url-input');
+
+    // =========================================================================
+    // Google Sheet Webhook Connection Management
+    // =========================================================================
+    function getWebhookUrl() {
+      try {
+        return (localStorage.getItem(STORAGE_KEY_WEBHOOK) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setWebhookUrl(url) {
+      const cleaned = (url || '').trim();
+      try {
+        if (cleaned) {
+          localStorage.setItem(STORAGE_KEY_WEBHOOK, cleaned);
+        } else {
+          localStorage.removeItem(STORAGE_KEY_WEBHOOK);
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted iframes
+      }
+      updateConnectionStatusUI();
+    }
+
+    function initWebhookFromQueryParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramWebhook = params.get('webhook');
+        if (paramWebhook && paramWebhook.trim().startsWith('http')) {
+          setWebhookUrl(paramWebhook.trim());
+        }
+      } catch (e) {
+        // Ignore URL parsing errors
+      }
+    }
+
+    function buildShareableUrl(webhookUrl) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('webhook', webhookUrl);
+        return url.toString();
+      } catch (e) {
+        const base = window.location.href.split('?')[0];
+        return `${base}?webhook=${encodeURIComponent(webhookUrl)}`;
+      }
+    }
+
+    function updateConnectionStatusUI() {
+      const url = getWebhookUrl();
+      const isConnected = Boolean(url);
+      const dot = document.getElementById('connection-dot');
+      const badge = document.getElementById('status-indicator-badge');
+      const linkBtn = document.getElementById('banner-connect-link');
+      const copyShareBtn = document.getElementById('copy-share-link-btn');
+      const shareBox = document.getElementById('share-link-box');
+      const shareInput = document.getElementById('shareable-url-display');
+
+      webhookUrlInput.value = url;
+
+      if (isConnected) {
+        dot.className = 'h-2 w-2 rounded-full bg-emerald-400';
+        badge.className = 'inline-flex items-center gap-1.5 font-semibold text-emerald-300';
+        badge.innerHTML = '<span class="h-2 w-2 rounded-full bg-emerald-400"></span> Connected to Church Teens &amp; Youth Database Tracker';
+        linkBtn.textContent = 'Manage Connection';
+        copyShareBtn.classList.remove('hidden');
+        shareBox.classList.remove('hidden');
+        shareInput.value = buildShareableUrl(url);
+      } else {
+        dot.className = 'h-2 w-2 rounded-full bg-amber-400';
+        badge.className = 'inline-flex items-center gap-1.5 font-semibold text-amber-300';
+        badge.innerHTML = '<span class="h-2 w-2 rounded-full bg-amber-400"></span> Not Connected (Local Preview &amp; TSV Copy Mode)';
+        linkBtn.textContent = 'Connect Google Sheet';
+        copyShareBtn.classList.add('hidden');
+        shareBox.classList.add('hidden');
+        shareInput.value = '';
+      }
+    }
+
+    function openSettingsModal() {
+      updateConnectionStatusUI();
+      const feedback = document.getElementById('settings-feedback');
+      feedback.classList.add('hidden');
+      document.getElementById('script-copy-feedback').classList.add('hidden');
+      settingsModal.classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.add('hidden');
+    }
+
+    function copyTextFallback(text) {
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = text;
+      tempTextarea.setAttribute('readonly', '');
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.opacity = '0';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(tempTextarea);
+      return copied;
+    }
+
+    // =========================================================================
+    // Render Checkbox & Radio Groups
+    // =========================================================================
+    function renderCheckboxGroup(containerId, name, items) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = items
+        .map(
+          (item) => `
+          <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 p-3 cursor-pointer transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+            <input
+              type="checkbox"
+              name="${name}"
+              value="${escapeHtml(item)}"
+              class="h-4 w-4 rounded text-indigo-600 focus:ring-indigo-600 border-slate-300"
+            />
+            <span class="text-sm font-medium text-slate-800 leading-snug">${escapeHtml(item)}</span>
+          </label>
+        `
+        )
+        .join('');
+    }
+
+    function renderRadioGroup(containerId, name, items) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = items
+        .map(
+          (item) => `
+          <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 p-3 cursor-pointer transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/60">
+            <input
+              type="radio"
+              name="${name}"
+              value="${escapeHtml(item)}"
+              class="h-4 w-4 text-indigo-600 focus:ring-indigo-600"
+            />
+            <span class="text-sm font-medium text-slate-800">${escapeHtml(item)}</span>
+          </label>
+        `
+        )
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // Conditional Branching Logic
+    // =========================================================================
+    function getActiveSections(lifeStage) {
+      if (lifeStage === 'High School / Secondary' || lifeStage === 'College / University / TVET') {
+        return [1, 2, 4, 5, 6]; // Skips Section 3 (Work)
+      }
+      if (lifeStage === 'Employed' || lifeStage === 'Self-Employed / Business') {
+        return [1, 3, 4, 5, 6]; // Skips Section 2 (Education)
+      }
+      if (lifeStage === 'Job Seeking / In Transition' || lifeStage === 'Other') {
+        return [1, 4, 5, 6]; // Skips Section 2 & Section 3
+      }
+      // Default preview before life stage is chosen shows all 6 sections
+      return [1, 2, 3, 4, 5, 6];
+    }
+
+    function getBranchingDescription(lifeStage) {
+      if (lifeStage === 'High School / Secondary' || lifeStage === 'College / University / TVET') {
+        return 'Sec 1 → Sec 2 (Education) → skips Sec 3 → Sec 4 → Sec 5 → Sec 6';
+      }
+      if (lifeStage === 'Employed' || lifeStage === 'Self-Employed / Business') {
+        return 'Sec 1 → skips Sec 2 → Sec 3 (Work) → Sec 4 → Sec 5 → Sec 6';
+      }
+      if (lifeStage === 'Job Seeking / In Transition' || lifeStage === 'Other') {
+        return 'Sec 1 → skips Sec 2 & 3 → Sec 4 → Sec 5 → Sec 6';
+      }
+      return 'Default preview (all 6 sections) — pick Life Stage to see active route';
+    }
+
+    function updateBranchingUI() {
+      const lifeStage = lifeStageSelect.value;
+      const activeSections = getActiveSections(lifeStage);
+
+      // Ensure currentSection is valid under activeSections
+      if (!activeSections.includes(currentSection)) {
+        const nextValid = activeSections.find((s) => s > currentSection) || activeSections[activeSections.length - 1];
+        currentSection = nextValid;
+      }
+
+      document.getElementById('branch-summary').textContent = getBranchingDescription(lifeStage);
+
+      // Render interactive section pills so user can jump between active sections or preview skipped ones
+      const pillsContainer = document.getElementById('section-pills');
+      pillsContainer.innerHTML = ALL_SECTIONS.map((secNum) => {
+        const isActive = activeSections.includes(secNum);
+        const isCurrent = !isSubmitted && currentSection === secNum;
+        let classes = 'text-[11px] font-medium px-2.5 py-1 rounded-lg transition ';
+        if (isCurrent) {
+          classes += 'bg-amber-400 text-slate-950 font-semibold shadow-sm cursor-pointer';
+        } else if (isActive) {
+          classes += 'bg-indigo-800/90 text-white hover:bg-indigo-700 cursor-pointer';
+        } else {
+          classes += 'bg-indigo-950/60 text-indigo-400/70 line-through cursor-pointer';
+        }
+        return `
+          <button
+            type="button"
+            data-jump-section="${secNum}"
+            class="${classes}"
+            title="${isActive ? 'Jump to ' + SECTION_TITLES[secNum] : 'Skipped for current Life Stage (click to preview)'}"
+          >
+            ${SECTION_TITLES[secNum]}
+          </button>
+        `;
+      }).join('');
+
+      // Attach click handlers to pills
+      pillsContainer.querySelectorAll('[data-jump-section]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetSec = Number(btn.getAttribute('data-jump-section'));
+          if (isSubmitted) {
+            isSubmitted = false;
+            previewEl.classList.add('hidden');
+            formEl.classList.remove('hidden');
+            navControlsEl.classList.remove('hidden');
+          }
+          clearBanner();
+          currentSection = targetSec;
+          renderSectionVisibility();
+        });
+      });
+
+      renderSectionVisibility();
+    }
+
+    function renderSectionVisibility() {
+      const lifeStage = lifeStageSelect.value;
+      const activeSections = getActiveSections(lifeStage);
+
+      document.querySelectorAll('.form-section').forEach((secEl) => {
+        const secNum = Number(secEl.getAttribute('data-section'));
+        if (secNum === currentSection) {
+          secEl.classList.remove('hidden');
+        } else {
+          secEl.classList.add('hidden');
+        }
+      });
+
+      const currentIndex = Math.max(0, activeSections.indexOf(currentSection));
+      const totalActive = activeSections.length;
+      const pct = Math.round(((currentIndex + 1) / totalActive) * 100);
+
+      document.getElementById('progress-label').textContent =
+        `Active Step ${currentIndex + 1} of ${totalActive} (Section ${currentSection} of 6)`;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      prevBtn.disabled = currentIndex === 0;
+
+      const isLastActive = currentIndex === totalActive - 1;
+      nextBtn.classList.toggle('hidden', isLastActive);
+      submitBtn.classList.toggle('hidden', !isLastActive);
+    }
+
+    // =========================================================================
+    // Age Calculation & Minor Indicator
+    // =========================================================================
+    function calculateAge(dobString) {
+      if (!dobString) return null;
+      const parts = dobString.split('-');
+      if (parts.length !== 3) return null;
+      const year = Number(parts[0]);
+      const month = Number(parts[1]) - 1;
+      const day = Number(parts[2]);
+      const birthDate = new Date(year, month, day);
+      if (isNaN(birthDate.getTime())) return null;
+
+      const today = new Date();
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      return age >= 0 ? age : null;
+    }
+
+    function updateAgeUI() {
+      const age = calculateAge(dobInput.value);
+      const badgeContainer = document.getElementById('age-badge-container');
+      const minorNote = document.getElementById('minor-note');
+      const guardianBadge = document.getElementById('guardian-badge');
+
+      if (age === null) {
+        badgeContainer.classList.add('hidden');
+        badgeContainer.innerHTML = '';
+        minorNote.classList.add('hidden');
+        guardianBadge.textContent = 'Required for teens under 18; optional emergency contact for young adults 18+';
+        guardianBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900';
+        return;
+      }
+
+      const isMinor = age < 18;
+      badgeContainer.classList.remove('hidden');
+      badgeContainer.innerHTML = `
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+          isMinor ? 'bg-amber-100 text-amber-900' : 'bg-indigo-100 text-indigo-900'
+        }">
+          Calculated Age: ${age} ${age === 1 ? 'yr' : 'yrs'}
+        </span>
+        ${
+          isMinor
+            ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">Under 18 (Teen)</span>'
+            : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">18+ (Young Adult)</span>'
+        }
+      `;
+
+      minorNote.classList.toggle('hidden', !isMinor);
+
+      if (isMinor) {
+        guardianBadge.textContent = 'Recommended / Required for Teen Under 18';
+        guardianBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-900';
+      } else {
+        guardianBadge.textContent = 'Optional Emergency Contact (Age 18+)';
+        guardianBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900';
+      }
+    }
+
+    // =========================================================================
+    // Validation & Navigation
+    // =========================================================================
+    function showBanner(message, type = 'error') {
+      statusBanner.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      if (type === 'error') {
+        statusBanner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+      } else {
+        statusBanner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+      }
+      statusBanner.textContent = message;
+      statusBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearBanner() {
+      statusBanner.classList.add('hidden');
+      statusBanner.textContent = '';
+    }
+
+    function validateSection(secNum) {
+      if (secNum === 1) {
+        const fullName = document.getElementById('fullName').value.trim();
+        const dob = document.getElementById('dob').value;
+        const gender = formEl.querySelector('input[name="gender"]:checked');
+        const residentialArea = document.getElementById('residentialArea').value.trim();
+        const whatsappPhone = document.getElementById('whatsappPhone').value.trim();
+        const lifeStage = lifeStageSelect.value;
+
+        if (!fullName) {
+          showBanner('Please enter your Full Name in Section 1.');
+          document.getElementById('fullName').focus();
+          return false;
+        }
+        if (!dob) {
+          showBanner('Please select your Date of Birth in Section 1.');
+          dobInput.focus();
+          return false;
+        }
+        if (!gender) {
+          showBanner('Please select your Gender in Section 1.');
+          return false;
+        }
+        if (!residentialArea) {
+          showBanner('Please enter your Current Residential Area / Estate / Village in Section 1.');
+          document.getElementById('residentialArea').focus();
+          return false;
+        }
+        if (!whatsappPhone) {
+          showBanner('Please enter your Phone Number (WhatsApp) in Section 1.');
+          document.getElementById('whatsappPhone').focus();
+          return false;
+        }
+        if (!lifeStage) {
+          showBanner('Please select your Current Life Stage so we can route your form properly.');
+          lifeStageSelect.focus();
+          return false;
+        }
+      }
+      clearBanner();
+      return true;
+    }
+
+    nextBtn.addEventListener('click', () => {
+      if (!validateSection(currentSection)) return;
+      const activeSections = getActiveSections(lifeStageSelect.value);
+      const idx = activeSections.indexOf(currentSection);
+      if (idx !== -1 && idx < activeSections.length - 1) {
+        currentSection = activeSections[idx + 1];
+        renderSectionVisibility();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      clearBanner();
+      const activeSections = getActiveSections(lifeStageSelect.value);
+      const idx = activeSections.indexOf(currentSection);
+      if (idx > 0) {
+        currentSection = activeSections[idx - 1];
+        renderSectionVisibility();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    // =========================================================================
+    // Collect Form Data & Build 30-Column Sheet Row
+    // =========================================================================
+    function getCheckedValues(name) {
+      return Array.from(formEl.querySelectorAll(`input[name="${name}"]:checked`)).map((el) => el.value);
+    }
+
+    function getRadioValue(name) {
+      const checked = formEl.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.value : '';
+    }
+
+    function collectFormData() {
+      const dob = dobInput.value;
+      const age = calculateAge(dob);
+
+      return {
+        timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
+        fullName: document.getElementById('fullName').value.trim(),
+        dob,
+        age: age !== null ? String(age) : '',
+        gender: getRadioValue('gender'),
+        placeOfBirth: document.getElementById('placeOfBirth').value.trim(),
+        residentialArea: document.getElementById('residentialArea').value.trim(),
+        whatsappPhone: document.getElementById('whatsappPhone').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        lifeStage: lifeStageSelect.value,
+        schoolName: document.getElementById('schoolName').value.trim(),
+        formOrYear: document.getElementById('formOrYear').value.trim(),
+        courseName: document.getElementById('courseName').value.trim(),
+        boardingStatus: getRadioValue('boardingStatus'),
+        employmentStatus: document.getElementById('employmentStatus').value,
+        workplace: document.getElementById('workplace').value.trim(),
+        workingDays: getCheckedValues('workingDays').join(', '),
+        workingHours: document.getElementById('workingHours').value.trim(),
+        fellowshipTimes: getCheckedValues('fellowshipTimes').join(', '),
+        attendanceLength: document.getElementById('attendanceLength').value,
+        baptizedStatus: document.getElementById('baptizedStatus').value,
+        ministries: getCheckedValues('ministries').join(', '),
+        talents: getCheckedValues('talents').join(', '),
+        guardianName: document.getElementById('guardianName').value.trim(),
+        guardianRelationship: document.getElementById('guardianRelationship').value,
+        guardianPhone: document.getElementById('guardianPhone').value.trim(),
+        medicalNotes: document.getElementById('medicalNotes').value.trim(),
+        topics: getCheckedValues('topics').join(', '),
+        prayerMentorship: document.getElementById('prayerMentorship').value.trim(),
+        contactMethod: getRadioValue('contactMethod')
+      };
+    }
+
+    // 30-column mapping matching 'Youth Database' (Column D is Current Age formula)
+    function buildTsvRow(data) {
+      const sanitizeCell = (val) => String(val || '').replace(/[\t\r\n]+/g, ' ').trim();
+      const cols = [
+        sanitizeCell(data.timestamp),         // Col A: Timestamp
+        sanitizeCell(data.fullName),          // Col B: Full Name
+        sanitizeCell(data.dob),               // Col C: Date of Birth
+        '[FORMULA_COL_D]',                    // Col D: Current Age (DATEDIF formula in Sheet)
+        sanitizeCell(data.gender),            // Col E: Gender
+        sanitizeCell(data.placeOfBirth),      // Col F: Place of Birth / Home County
+        sanitizeCell(data.residentialArea),   // Col G: Current Residential Area / Estate / Village
+        sanitizeCell(data.whatsappPhone),     // Col H: Phone Number (WhatsApp)
+        sanitizeCell(data.email),             // Col I: Email Address
+        sanitizeCell(data.lifeStage),         // Col J: Current Life Stage
+        sanitizeCell(data.schoolName),        // Col K: Name of School / College / University
+        sanitizeCell(data.formOrYear),        // Col L: Current Form / Grade / Year of Study
+        sanitizeCell(data.courseName),        // Col M: Course / Program of Study
+        sanitizeCell(data.boardingStatus),    // Col N: Are you a boarding student?
+        sanitizeCell(data.employmentStatus),  // Col O: Employment Status
+        sanitizeCell(data.workplace),         // Col P: Workplace / Business / Industry
+        sanitizeCell(data.workingDays),       // Col Q: Typical Working Days
+        sanitizeCell(data.workingHours),      // Col R: Typical Working Hours
+        sanitizeCell(data.fellowshipTimes),   // Col S: Best Days & Times for Youth Fellowships / Activities
+        sanitizeCell(data.attendanceLength),  // Col T: How long have you attended this church?
+        sanitizeCell(data.baptizedStatus),    // Col U: Have you been baptized?
+        sanitizeCell(data.ministries),        // Col V: Current Ministry / Department
+        sanitizeCell(data.talents),           // Col W: Talents, Skills & Interests
+        sanitizeCell(data.guardianName),      // Col X: Parent / Guardian Full Name
+        sanitizeCell(data.guardianRelationship),// Col Y: Relationship to You
+        sanitizeCell(data.guardianPhone),     // Col Z: Parent / Guardian Phone Number
+        sanitizeCell(data.medicalNotes),      // Col AA: Medical Conditions / Allergies to Note
+        sanitizeCell(data.topics),            // Col AB: Topics you'd love us to discuss in youth sessions
+        sanitizeCell(data.prayerMentorship),  // Col AC: Areas where you need prayer or mentorship
+        sanitizeCell(data.contactMethod)      // Col AD: Best way to reach you
+      ];
+      return cols.join('\t');
+    }
+
+    function renderSummaryCards(data) {
+    formEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validateSection(1)) {
+        currentSection = 1;
+        renderSectionVisibility();
+        return;
+      }
+
+      const data = collectFormData();
+      const tsv = buildTsvRow(data);
+      const webhookUrl = getWebhookUrl();
+
+      document.getElementById('tsv-output').textContent = tsv;
+      document.getElementById('copy-feedback').classList.add('hidden');
+      renderSummaryCards(data);
+
+      const badgeEl = document.getElementById('submission-badge');
+      const headingEl = document.getElementById('submission-heading');
+      const subtextEl = document.getElementById('submission-subtext');
+
+      if (webhookUrl) {
+        const originalBtnText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving to Google Sheet...';
+
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(data)
+          });
+
+          badgeEl.className = 'inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full';
+          badgeEl.textContent = 'Synced Live via Webhook';
+          headingEl.textContent = 'Saved to Church Teens & Youth Database Tracker!';
+          subtextEl.innerHTML = 'Your details have been sent directly to the <strong class="text-slate-700">Youth Database</strong> tab. Keep the fallback row below if you ever need a manual copy.';
+          showBanner('Saved to Church Teens & Youth Database Tracker!', 'success');
+        } catch (err) {
+          badgeEl.className = 'inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-100 text-amber-900 px-3 py-1 rounded-full';
+          badgeEl.textContent = 'Offline / Network Fallback';
+          headingEl.textContent = 'Could Not Reach Sheet — Copy Row Below';
+          subtextEl.innerHTML = 'You appear to be offline or the webhook URL was unreachable. Use <strong class="text-slate-700">Copy Row for Google Sheets</strong> below to paste it manually.';
+          showBanner('Network issue while sending to Google Sheet—use the Copy Row button below as backup.', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      } else {
+        badgeEl.className = 'inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-100 text-amber-900 px-3 py-1 rounded-full';
+        badgeEl.textContent = 'Preview Mode (Sheet Not Linked Yet)';
+        headingEl.textContent = 'Submitted Details Summary';
+        subtextEl.innerHTML = 'No Google Sheet Web App URL is configured yet. Click <strong class="text-slate-700">Copy Row for Google Sheets</strong> below or tap <strong class="text-slate-700">Sheet Sync</strong> at the top to connect live.';
+        showBanner('Registration summary ready! Connect your Sheet URL in Sheet Sync for automatic saving, or copy the row below.', 'success');
+      }
+
+      isSubmitted = true;
+      formEl.classList.add('hidden');
+      navControlsEl.classList.add('hidden');
+      previewEl.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Copy TSV to clipboard using execCommand fallback
+    document.getElementById('copy-tsv-btn').addEventListener('click', () => {
+      const tsvText = document.getElementById('tsv-output').textContent;
+      const feedbackEl = document.getElementById('copy-feedback');
+      try {
+        const copied = copyTextFallback(tsvText);
+        feedbackEl.classList.remove('hidden');
+        feedbackEl.textContent = copied
+          ? 'Copied tab-separated row to clipboard! Paste into Column A of Youth Database and set Column D to your DATEDIF formula.'
+          : 'Select and copy the text box above to paste into your sheet.';
+      } catch (err) {
+        feedbackEl.classList.remove('hidden');
+        feedbackEl.textContent = 'Unable to copy automatically—please select and copy the row text above.';
+      }
+    });
+
+    // Settings Modal Event Listeners
+    document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
+    document.getElementById('banner-connect-link').addEventListener('click', openSettingsModal);
+    document.getElementById('close-settings-btn').addEventListener('click', closeSettingsModal);
+    settingsModal.addEventListener('click', (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+
+    document.getElementById('save-webhook-btn').addEventListener('click', () => {
+      const val = webhookUrlInput.value.trim();
+      const feedback = document.getElementById('settings-feedback');
+      feedback.classList.remove('hidden', 'text-rose-600', 'text-emerald-700');
+
+      if (!val || !val.startsWith('https://script.google.com/')) {
+        feedback.classList.add('text-rose-600');
+        feedback.textContent = 'Please enter a valid Google Apps Script Web App URL starting with https://script.google.com/';
+        return;
+      }
+
+      setWebhookUrl(val);
+      feedback.classList.add('text-emerald-700');
+      feedback.textContent = 'Connected! Submissions will now save directly to Church Teens & Youth Database Tracker.';
+    });
+
+    document.getElementById('clear-webhook-btn').addEventListener('click', () => {
+      setWebhookUrl('');
+      const feedback = document.getElementById('settings-feedback');
+      feedback.classList.remove('hidden', 'text-rose-600', 'text-emerald-700');
+      feedback.classList.add('text-slate-600');
+      feedback.textContent = 'Disconnected. Form will use local preview & TSV copy fallback.';
+    });
+
+    document.getElementById('copy-share-link-btn').addEventListener('click', () => {
+      const shareUrl = document.getElementById('shareable-url-display').value;
+      const feedback = document.getElementById('settings-feedback');
+      const copied = copyTextFallback(shareUrl);
+      feedback.classList.remove('hidden', 'text-rose-600', 'text-emerald-700');
+      feedback.classList.add('text-emerald-700');
+      feedback.textContent = copied
+        ? 'Pre-connected Youth Registration link copied! Anyone opening it will auto-sync to your Google Sheet.'
+        : 'Copy the shareable URL from the green box below.';
+    });
+
+    document.getElementById('copy-apps-script-btn').addEventListener('click', () => {
+      const feedback = document.getElementById('script-copy-feedback');
+      const copied = copyTextFallback(APPS_SCRIPT_CODE);
+      feedback.classList.remove('hidden');
+      feedback.textContent = copied
+        ? 'Apps Script code copied! Paste it into Extensions → Apps Script in your Google Sheet and deploy as a Web App.'
+        : 'Select and copy the code block above.';
+    });
+
+    // Reset Form
+    function resetAll() {
+      formEl.reset();
+      currentSection = 1;
+      isSubmitted = false;
+      clearBanner();
+      previewEl.classList.add('hidden');
+      formEl.classList.remove('hidden');
+      navControlsEl.classList.remove('hidden');
+      updateAgeUI();
+      updateBranchingUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('quick-reset-top').addEventListener('click', resetAll);
+    document.getElementById('reset-another-btn').addEventListener('click', resetAll);
+
+    // =========================================================================
+    // Initialization
+    // =========================================================================
+    renderCheckboxGroup('working-days-group', 'workingDays', OPTIONS.workingDays);
+    renderCheckboxGroup('fellowship-times-group', 'fellowshipTimes', OPTIONS.fellowshipTimes);
+    renderCheckboxGroup('ministries-group', 'ministries', OPTIONS.ministries);
+    renderCheckboxGroup('talents-group', 'talents', OPTIONS.talents);
+    renderCheckboxGroup('topics-group', 'topics', OPTIONS.topics);
+    renderRadioGroup('contact-method-group', 'contactMethod', OPTIONS.contactMethods);
+
+    lifeStageSelect.addEventListener('change', updateBranchingUI);
+    dobInput.addEventListener('input', updateAgeUI);
+    dobInput.addEventListener('change', updateAgeUI);
+
+    document.getElementById('apps-script-snippet').textContent = APPS_SCRIPT_CODE;
+    initWebhookFromQueryParam();
+    updateConnectionStatusUI();
+    updateAgeUI();
+    updateBranchingUI();
+  </script>
+</body>
+</html>
