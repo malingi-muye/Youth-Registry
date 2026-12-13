@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { User } from 'firebase/auth';
-import { Check, Eye, Share2 } from 'lucide-react';
+import { Check, Eye, RefreshCw, Share2, UserPlus } from 'lucide-react';
 import { DatabaseTracker } from './components/DatabaseTracker';
 import { GoogleSignInButton } from './components/GoogleSignInButton';
 import { MinistryInsights } from './components/MinistryInsights';
@@ -8,17 +8,16 @@ import { RegistrationForm } from './components/RegistrationForm';
 import { SheetSyncModal } from './components/SheetSyncModal';
 import { INITIAL_YOUTH_RECORDS } from './data/youthOptions';
 import { googleSignIn, initAuth, logout } from './services/googleAuth';
-import { readRecordsFromSheet } from './services/googleSheetsService';
+import { appendRecordToSheet, readRecordsFromSheet } from './services/googleSheetsService';
 import { AppView, YouthRecord } from './types/youth';
 import {
   buildShareableYouthFormUrl,
   copyToClipboard,
+  formatCurrentTimestamp,
   isPublicFormMode,
-  loadStoredRecords,
   loadStoredSheetTitle,
   loadStoredSpreadsheetId,
   loadWebhookUrl,
-  saveStoredRecords,
   saveStoredSheetTitle,
   saveStoredSpreadsheetId,
   saveWebhookUrl,
@@ -26,7 +25,7 @@ import {
 
 export default function App() {
   const [activeView, setActiveView] = useState<AppView>('register');
-  const [records, setRecords] = useState<YouthRecord[]>(() => loadStoredRecords());
+  const [records, setRecords] = useState<YouthRecord[]>(() => INITIAL_YOUTH_RECORDS);
   const [spreadsheetId, setSpreadsheetId] = useState<string>(() => loadStoredSpreadsheetId());
   const [sheetTitle, setSheetTitle] = useState<string>(() => loadStoredSheetTitle());
   const [webhookUrl, setWebhookUrl] = useState<string>(() => loadWebhookUrl());
@@ -35,6 +34,8 @@ export default function App() {
 
   const [isPublicMode, setIsPublicMode] = useState<boolean>(() => isPublicFormMode());
   const [copiedPublicLink, setCopiedPublicLink] = useState(false);
+  const [isResyncing, setIsResyncing] = useState(false);
+  const [isAddingTestYouth, setIsAddingTestYouth] = useState(false);
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -54,32 +55,102 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Sync to local fallback storage
-  useEffect(() => {
-    saveStoredRecords(records);
-  }, [records]);
-
   // Online Sheet Fetch helper
   const handleSyncFromSheet = useCallback(async () => {
-    if (!spreadsheetId || !accessToken) return;
-    const sheetRows = await readRecordsFromSheet(
-      spreadsheetId,
-      sheetTitle || 'Youth Database',
-      accessToken
-    );
-    if (sheetRows.length > 0) {
-      setRecords(sheetRows);
+    if (!spreadsheetId) return;
+    const token = accessToken || sessionStorage.getItem('church_google_access_token');
+    if (!token) return;
+    try {
+      const sheetRows = await readRecordsFromSheet(
+        spreadsheetId,
+        sheetTitle || 'Youth Database',
+        token
+      );
+      if (sheetRows.length > 0) {
+        setRecords(sheetRows);
+      }
+    } catch {
+      // Ignore network errors
     }
   }, [spreadsheetId, sheetTitle, accessToken]);
 
   // Initial load: If spreadsheet is connected and authorized, fetch online rows on boot
   useEffect(() => {
-    if (spreadsheetId && accessToken) {
-      handleSyncFromSheet().catch(() => {
-        // Fall back to locally stored records if offline or permissions pending
-      });
+    if (spreadsheetId) {
+      handleSyncFromSheet().catch(() => {});
     }
   }, [spreadsheetId, accessToken, handleSyncFromSheet]);
+
+  const handleManualResync = async () => {
+    setIsResyncing(true);
+    try {
+      if (spreadsheetId && accessToken) {
+        await handleSyncFromSheet();
+      }
+    } finally {
+      setIsResyncing(false);
+    }
+  };
+
+  const handleAddTestYouth = async () => {
+    setIsAddingTestYouth(true);
+    const rand = Math.floor(Math.random() * 900 + 100);
+    const testRecord: YouthRecord = {
+      id: `test-youth-${Date.now()}`,
+      timestamp: formatCurrentTimestamp(),
+      fullName: `Test Youth ${rand}`,
+      dob: '2008-05-20',
+      age: '18',
+      gender: rand % 2 === 0 ? 'Male' : 'Female',
+      placeOfBirth: 'Nairobi',
+      residentialArea: 'Kilimani, Nairobi',
+      whatsappPhone: `+254 7${rand} ${rand} 345`,
+      email: `test.youth${rand}@example.com`,
+      lifeStage: 'High School / Secondary',
+      schoolName: 'Alliance High School',
+      formOrYear: 'Form 3',
+      courseName: 'KCSE Curriculum',
+      boardingStatus: 'Yes',
+      employmentStatus: 'Not Applicable',
+      workplace: 'N/A',
+      workingDays: 'N/A',
+      workingHours: 'N/A',
+      fellowshipTimes: 'Saturdays 2:00 PM - 5:00 PM',
+      attendanceLength: '6 months – 2 years',
+      baptizedStatus: 'Yes',
+      ministries: 'Media & Tech, Teens Ministry',
+      talents: 'Guitar, Coding, Public Speaking',
+      guardianName: 'Grace Muye',
+      guardianRelationship: 'Mother',
+      guardianPhone: '+254 722 555 666',
+      medicalNotes: 'None',
+      topics: 'Faith & Apologetics, Career Wisdom',
+      prayerMentorship: 'Spiritual growth and mentorship',
+      contactMethod: 'WhatsApp',
+      syncStatus: 'local',
+    };
+
+    try {
+      if (spreadsheetId && accessToken) {
+        await appendRecordToSheet(spreadsheetId, sheetTitle || 'Youth Database', testRecord, accessToken);
+        testRecord.syncStatus = 'synced';
+      } else if (webhookUrl) {
+        await fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(testRecord),
+        });
+        testRecord.syncStatus = 'synced';
+      }
+    } catch {
+      // Ignore
+    }
+
+    setRecords((prev) => [testRecord, ...prev]);
+    setIsAddingTestYouth(false);
+    setActiveView('database');
+  };
 
   const handleSaveSpreadsheetConfig = (id: string, title: string) => {
     setSpreadsheetId(id);
@@ -244,7 +315,12 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveView('database')}
+              onClick={() => {
+                setActiveView('database');
+                if (spreadsheetId && accessToken) {
+                  handleSyncFromSheet().catch(() => {});
+                }
+              }}
               className={`text-sm font-medium whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors cursor-pointer ${
                 activeView === 'database'
                   ? 'border-indigo-700 text-indigo-700'
@@ -255,7 +331,12 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveView('insights')}
+              onClick={() => {
+                setActiveView('insights');
+                if (spreadsheetId && accessToken) {
+                  handleSyncFromSheet().catch(() => {});
+                }
+              }}
               className={`text-sm font-medium whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors cursor-pointer ${
                 activeView === 'insights'
                   ? 'border-indigo-700 text-indigo-700'
@@ -289,8 +370,34 @@ export default function App() {
             </button>
           </nav>
 
-          {/* Zone 3: 1 Primary Action Area */}
+          {/* Zone 3: Primary Action Area */}
           <div className="flex items-center gap-2.5 shrink-0">
+            {/* Resync Button */}
+            {spreadsheetId && (
+              <button
+                type="button"
+                onClick={handleManualResync}
+                disabled={isResyncing}
+                title="Resync data from Google Sheet online"
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isResyncing ? 'animate-spin' : ''}`} />
+                <span>{isResyncing ? 'Syncing...' : 'Resync'}</span>
+              </button>
+            )}
+
+            {/* Add Test Youth Button */}
+            <button
+              type="button"
+              onClick={handleAddTestYouth}
+              disabled={isAddingTestYouth}
+              title="Add a test youth record and push straight to online sheet"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>{isAddingTestYouth ? 'Adding...' : '+ Test Youth'}</span>
+            </button>
+
             {/* Shareable Public Form Link Button */}
             <button
               type="button"
@@ -299,7 +406,7 @@ export default function App() {
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0"
             >
               {copiedPublicLink ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
-              <span>{copiedPublicLink ? 'Copied Form Link!' : 'Copy Youth Form Link'}</span>
+              <span>{copiedPublicLink ? 'Copied Link!' : 'Copy Form Link'}</span>
             </button>
 
             {/* Test Form as Youth Button */}
@@ -310,12 +417,12 @@ export default function App() {
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition cursor-pointer whitespace-nowrap shrink-0"
             >
               <Eye className="w-3.5 h-3.5 text-slate-500" />
-              <span>Preview Form</span>
+              <span>Preview</span>
             </button>
 
             {currentUser ? (
               <div className="hidden lg:flex items-center gap-2 text-xs text-slate-600">
-                <span className="font-medium text-slate-800 truncate max-w-[130px]">
+                <span className="font-medium text-slate-800 truncate max-w-[110px]">
                   {currentUser.displayName || currentUser.email}
                 </span>
                 <button
@@ -331,7 +438,7 @@ export default function App() {
                 <GoogleSignInButton
                   onClick={handleHeaderGoogleSignIn}
                   text="Sign in"
-                  className="py-1.5 px-3 text-xs"
+                  className="py-1.5 px-2.5 text-xs"
                 />
               </div>
             )}
@@ -341,7 +448,7 @@ export default function App() {
               onClick={startNewRegistration}
               className="px-3.5 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              New Registration
+              Register
             </button>
           </div>
         </div>

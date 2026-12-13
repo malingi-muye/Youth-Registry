@@ -222,6 +222,41 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleFillTestYouthData = () => {
+    setDraft({
+      fullName: 'Caleb Muye',
+      dob: '2007-11-15',
+      gender: 'Male',
+      placeOfBirth: 'Nairobi',
+      residentialArea: 'Kilimani, Nairobi',
+      whatsappPhone: '+254 712 345 678',
+      email: 'caleb.muye@example.com',
+      lifeStage: 'High School / Secondary',
+      schoolName: 'Starehe Boys Centre',
+      formOrYear: 'Form 4',
+      courseName: 'KCSE Curriculum',
+      boardingStatus: 'Yes',
+      employmentStatus: 'Not Applicable',
+      workplace: 'N/A',
+      workingDays: 'N/A',
+      workingHours: 'N/A',
+      fellowshipTimes: 'Saturdays 2:00 PM - 5:00 PM',
+      attendanceLength: '6 months – 2 years',
+      baptizedStatus: 'Yes',
+      ministries: 'Media & Tech, Teens Ministry',
+      talents: 'Guitar, Coding, Singing',
+      guardianName: 'Grace Muye',
+      guardianRelationship: 'Mother',
+      guardianPhone: '+254 722 555 666',
+      medicalNotes: 'None',
+      topics: 'Faith & Apologetics, Career Wisdom',
+      prayerMentorship: 'Seeking guidance on college choices and spiritual growth',
+      contactMethod: 'WhatsApp',
+    });
+    setCurrentSection(1);
+    setErrorMsg('');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateSection(1)) {
@@ -271,52 +306,73 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
     let outcome: 'synced' | 'offline' | 'local' = 'local';
     setSyncError('');
 
-    if (spreadsheetId && !editingRecord) {
-      setIsSubmitting(true);
-      try {
-        let activeToken = accessToken;
-        if (!activeToken) {
-          const authRes = await googleSignIn();
-          activeToken = authRes?.accessToken || null;
+    if (isPublicView) {
+      if (webhookUrl) {
+        setIsSubmitting(true);
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(record),
+          });
+          outcome = 'synced';
+          record.syncStatus = 'synced';
+        } catch {
+          outcome = 'local';
+          record.syncStatus = 'local';
+        } finally {
+          setIsSubmitting(false);
         }
-        if (!activeToken) {
-          throw new Error('Google sign-in required to append row to Google Sheet.');
-        }
-
-        await appendRecordToSheet(
-          spreadsheetId,
-          sheetTitle || 'Youth Database',
-          record,
-          activeToken
-        );
-        outcome = 'synced';
-        record.syncStatus = 'synced';
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        setSyncError(msg);
-        outcome = 'offline';
-        record.syncStatus = 'offline';
-      } finally {
-        setIsSubmitting(false);
+      } else {
+        outcome = 'local';
+        record.syncStatus = 'local';
       }
-    } else if (webhookUrl && !editingRecord) {
-      setIsSubmitting(true);
-      try {
-        await fetch(webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(record),
-        });
-        outcome = 'synced';
-        record.syncStatus = 'synced';
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        setSyncError(msg);
-        outcome = 'offline';
-        record.syncStatus = 'offline';
-      } finally {
-        setIsSubmitting(false);
+    } else {
+      if (spreadsheetId && !editingRecord) {
+        setIsSubmitting(true);
+        try {
+          let activeToken = accessToken || sessionStorage.getItem('church_google_access_token');
+          if (activeToken) {
+            await appendRecordToSheet(
+              spreadsheetId,
+              sheetTitle || 'Youth Database',
+              record,
+              activeToken
+            );
+            outcome = 'synced';
+            record.syncStatus = 'synced';
+          } else {
+            outcome = 'local';
+            record.syncStatus = 'local';
+          }
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : String(err);
+          setSyncError(msg);
+          outcome = 'offline';
+          record.syncStatus = 'offline';
+        } finally {
+          setIsSubmitting(false);
+        }
+      } else if (webhookUrl && !editingRecord) {
+        setIsSubmitting(true);
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(record),
+          });
+          outcome = 'synced';
+          record.syncStatus = 'synced';
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : String(err);
+          setSyncError(msg);
+          outcome = 'offline';
+          record.syncStatus = 'offline';
+        } finally {
+          setIsSubmitting(false);
+        }
       }
     }
 
@@ -667,17 +723,25 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
             </p>
           </div>
 
-          {!isPublicView && (
-            <div className="flex items-center gap-2 shrink-0">
-              {editingRecord && (
-                <button
-                  type="button"
-                  onClick={onCancelEdit}
-                  className="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Cancel Edit
-                </button>
-              )}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleFillTestYouthData}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+              title="Instantly auto-fill form with test youth details"
+            >
+              <span>✨ Fill Test Data</span>
+            </button>
+            {!isPublicView && editingRecord && (
+              <button
+                type="button"
+                onClick={onCancelEdit}
+                className="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Cancel Edit
+              </button>
+            )}
+            {!isPublicView && (
               <button
                 type="button"
                 onClick={handleReset}
@@ -686,8 +750,8 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Progress Bar */}
